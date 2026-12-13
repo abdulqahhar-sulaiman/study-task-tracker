@@ -2,15 +2,18 @@ package com.fni421.studytasktracker.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.fni421.studytasktracker.viewmodel.AssistantViewModel
 import com.fni421.studytasktracker.viewmodel.TaskViewModel
 
 private const val ROUTE_LIST = "list"
 private const val ROUTE_EDIT = "edit/{taskId}"
+private const val ROUTE_ASSISTANT = "assistant"
 
 @Composable
 fun AppNavGraph(
@@ -40,6 +43,14 @@ fun AppNavGraph(
                 viewModel = viewModel,
                 taskId = taskId,
                 onDone = { navController.popBackStack() }
+            )
+        }
+
+        composable(ROUTE_ASSISTANT) {
+            val assistantViewModel: AssistantViewModel = viewModel()
+            AssistantScreen(
+                viewModel = assistantViewModel,
+                onBack = { navController.popBackStack() }
             )
         }
     }
