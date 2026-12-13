@@ -10,6 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,7 +44,8 @@ class MainActivity : ComponentActivity() {
                     topBar = {
                         AppTopBar(
                             darkMode = darkMode,
-                            onToggleTheme = { scope.launch { settings.setDarkMode(!darkMode) } }
+                            onToggleTheme = { scope.launch { settings.setDarkMode(!darkMode) } },
+                            onAssistantClick = { navController.navigate("assistant") }
                         )
                     }
                 ) { innerPadding ->
@@ -60,10 +62,15 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppTopBar(darkMode: Boolean, onToggleTheme: () -> Unit) {
+fun AppTopBar(
+    darkMode: Boolean,
+    onToggleTheme: () -> Unit,
+    onAssistantClick: () -> Unit
+) {
     TopAppBar(
         title = { Text("Study Task Tracker") },
         actions = {
+            TextButton(onClick = onAssistantClick) { Text("Assistant") }
             Text("Dark mode")
             Switch(
                 checked = darkMode,
