@@ -11,4 +11,13 @@ class TaskRepository(private val dao: TaskDao) {
     suspend fun add(task: Task) = dao.insert(task)
     suspend fun update(task: Task) = dao.update(task)
     suspend fun delete(task: Task) = dao.delete(task)
+//mm
+    suspend fun getAllOnce(): List<Task> = dao.getAllOnce()
+
+    suspend fun findBySubject(subject: String): List<Task> =
+        dao.findBySubject(subject)
+
+    suspend fun findByTitle(text: String): List<Task> =
+        dao.findByTitle(text)
+
 }
