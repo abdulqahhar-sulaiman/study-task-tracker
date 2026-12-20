@@ -163,4 +163,67 @@ class AgentRunnerTest {
         assertEquals(1, dao.tasks.size)
         assertEquals("Math", dao.tasks.first().title)
     }
+    @Test
+    fun `add task tool creates a task`() = runTest {
+        val dao = FakeDao()
+        val repository = TaskRepository(dao)
+
+        val call = ToolCall(
+            "add1",
+            "add_task",
+            """{"title":"Study Mobile","subject":"Mobile Computing"}"""
+        )
+
+        val result = TaskTools.execute(call, repository)
+
+        assertTrue(result is ToolExecution.Success)
+        assertEquals(1, dao.tasks.size)
+        assertEquals("Study Mobile", dao.tasks[0].title)
+    }
+
+    @Test
+    fun `list tasks tool returns existing tasks`() = runTest {
+        val dao = FakeDao()
+        dao.tasks.add(Task(id = 1, title = "Study Mobile", subject = "Mobile Computing"))
+
+        val result = TaskTools.execute(
+            ToolCall("list1", "list_tasks", """{}"""),
+            TaskRepository(dao)
+        )
+
+        assertTrue(result is ToolExecution.Success)
+        assertTrue((result as ToolExecution.Success).result.contains("Study Mobile"))
+    }
+
+    @Test
+    fun `update task tool changes task details`() = runTest {
+        val dao = FakeDao()
+        dao.tasks.add(Task(id = 1, title = "Old Title", subject = "Mobile"))
+
+        val result = TaskTools.execute(
+            ToolCall(
+                "update1",
+                "update_task",
+                """{"id":1,"title":"New Title"}"""
+            ),
+            TaskRepository(dao)
+        )
+
+        assertTrue(result is ToolExecution.Success)
+        assertEquals("New Title", dao.tasks[0].title)
+    }
+
+    @Test
+    fun `toggle task tool changes completion status`() = runTest {
+        val dao = FakeDao()
+        dao.tasks.add(Task(id = 1, title = "Study Mobile", subject = "Mobile", isDone = false))
+
+        val result = TaskTools.execute(
+            ToolCall("toggle1", "toggle_task", """{"id":1}"""),
+            TaskRepository(dao)
+        )
+
+        assertTrue(result is ToolExecution.Success)
+        assertTrue(dao.tasks[0].isDone)
+    }
 }
