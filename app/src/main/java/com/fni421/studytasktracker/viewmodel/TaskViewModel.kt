@@ -2,6 +2,8 @@ package com.fni421.studytasktracker.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fni421.studytasktracker.data.AppDatabase
 import com.fni421.studytasktracker.data.Task
@@ -11,10 +13,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class TaskViewModel(app: Application) : AndroidViewModel(app) {
+class TaskViewModel(
+    app: Application,
+    private val repo: TaskRepository
+) : AndroidViewModel(app) {
 
-    // Repository gets its DAO from the Room database
-    private val repo = TaskRepository(AppDatabase.getDatabase(app).taskDao())
+    // Default: builds the real repository, so existing screens keep working
+    constructor(app: Application) : this(
+        app,
+        TaskRepository(AppDatabase.getDatabase(app).taskDao())
+    )
 
     // Turns the database Flow into a StateFlow the screens can observe
     val tasks: StateFlow<List<Task>> = repo.allTasks
@@ -37,3 +45,14 @@ class TaskViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun getTask(id: Int): Task? = repo.getTask(id)
 }
+
+// Lets tests pass in their own repository
+class TaskViewModelFactory(
+    private val app: Application,
+    private val repo: TaskRepository
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+        TaskViewModel(app, repo) as T
+}
+
