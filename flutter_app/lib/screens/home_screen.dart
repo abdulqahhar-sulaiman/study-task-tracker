@@ -1,5 +1,5 @@
-
 import 'package:material_ui/material_ui.dart';
+import '../bridge.dart';
 import '../models/task.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -33,8 +33,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final pending = tasks.length - completed;
     final subjects = tasks.map((t) => t.subject).toSet().toList();
 
-    return Scaffold(
+    // The phone's Back button must also send the changes to Android.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) returnToAndroid(tasks);
+      },
+      child: Scaffold(
       appBar: AppBar(title: const Text('Study Stats')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ElevatedButton(
+            onPressed: () => returnToAndroid(tasks),
+            child: const Text('Back to Tasks'),
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -94,6 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }),
         ],
+      ),
       ),
     );
   }
@@ -186,7 +202,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Back to Tasks'),
+                child: const Text('Back to Stats'),
               ),
             ),
           ],
